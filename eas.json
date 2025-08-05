@@ -1,0 +1,32 @@
+{
+  "cli": {
+    "version": ">= 14.4.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": {
+        "EXPO_KOTLIN_VERSION": "1.9.25"
+      }
+    },
+    "preview": {
+       "android": {
+        "buildType": "apk"
+      },
+      "distribution": "internal",
+      "env": {
+        "EXPO_KOTLIN_VERSION": "1.9.25"
+      }
+    },
+    "production": {
+      "env": {
+        "EXPO_KOTLIN_VERSION": "1.9.25"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

@@ -1,0 +1,158 @@
+import React, { useEffect, useState } from "react";
+import { API_BASE_URL } from '../../src';
+import { 
+  View, Text, FlatList, ActivityIndicator, StyleSheet, Image, TouchableOpacity 
+} from "react-native";
+import { Link, Stack, useLocalSearchParams } from 'expo-router';
+
+const PRODUCT_API_URL = API_BASE_URL+'/product_list/';
+
+export default function ProductListScreen() {
+  //const { categoryId } = useLocalSearchParams(); // Get category ID from URL
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [offset, setOffset] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
+  const LIMIT = 10;
+  const { category_id } = useLocalSearchParams();
+
+  const fetchProducts = async () => {
+    if (loading || !hasMore) return;
+
+    setLoading(true);
+    const payload = new URLSearchParams({
+      "category_id": category_id,
+      "limit": LIMIT.toString(),
+      "offset": offset.toString(),
+    });
+
+    try {
+      const response = await fetch(PRODUCT_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: payload.toString(),
+      });
+
+      if (!response.ok) throw new Error("Failed to fetch products");
+
+      const result = await response.json();
+      if (result?.status === "success" && result?.listData?.length) {
+        setProducts((prev) => [...prev, ...result.listData]);
+        setOffset((prev) => prev + LIMIT);
+      } else {
+        setHasMore(false);
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  const renderProduct = ({ item }) => (
+    <Link href={`/listing/${item.product_id}`} asChild>
+      <TouchableOpacity
+      style={styles.productCard}
+    >
+    
+      {/* Product Image */}
+      <Image source={{ uri: item.image }} style={styles.productImage} />
+      
+      {/* Product Info */}
+      <View style={styles.productInfo}>
+        <Text style={styles.productName}>{item.name}</Text>
+        
+        {/* Price Section */}
+        <View style={styles.priceContainer}>
+          <Text style={styles.price}>Rs.{item.price}</Text>
+
+         
+
+
+          {item.price !== item.old_price && (
+  <>
+  <Text style={styles.oldPrice}>Rs.{item.old_price}</Text>
+  </>
+)}
+
+
+        </View>
+      </View>
+    </TouchableOpacity>
+    </Link>
+
+  );
+
+  return (
+    <>
+      <Stack.Screen options={{ headerTransparent: false, headerTitle: "Products" }} />
+    <View style={styles.container}>
+      
+      <FlatList
+        data={products}
+        keyExtractor={(item) => item.product_id.toString()}
+        renderItem={renderProduct}
+        onEndReached={fetchProducts}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={loading && <ActivityIndicator size="small" />}
+        numColumns={2} // Show products in 2 columns
+      />
+    </View>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16, backgroundColor: "#f5f5f5" },
+  title: { fontSize: 22, fontWeight: "bold", marginBottom: 10 },
+
+  productCard: {
+    flex: 1,
+    backgroundColor: "#fff",
+    margin: 8,
+    borderRadius: 8,
+    overflow: "hidden",
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 5,
+    elevation: 3, 
+  },
+
+  productImage: {
+    width: "100%",
+    height: 120,
+    resizeMode: "contain",
+    backgroundColor: "#f9f9f9",
+  },
+
+  productInfo: { padding: 10 },
+
+  productName: { 
+    fontSize: 16, 
+    fontWeight: "bold", 
+    color: "#333", 
+    marginBottom: 5 
+  },
+
+  priceContainer: { 
+    flexDirection: "row", 
+    alignItems: "center" 
+  },
+
+  price: { 
+    fontSize: 18, 
+    fontWeight: "bold", 
+    color: "#e53935", 
+    marginRight: 6 
+  },
+
+  oldPrice: { 
+    fontSize: 14, 
+    textDecorationLine: "line-through", 
+    color: "#888" 
+  }
+});
