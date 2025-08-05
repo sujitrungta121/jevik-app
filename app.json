@@ -37,13 +37,13 @@
       [
         "expo-build-properties",
         {
-    "android": {
-      "compileSdkVersion": 35,
-      "targetSdkVersion": 34,
-      "buildToolsVersion": "35.0.0",
-      "kotlinVersion": "1.9.25"
-    }
-  }
+          "android": {
+            "compileSdkVersion": 35,
+            "targetSdkVersion": 34,
+            "buildToolsVersion": "35.0.0",
+            "kotlinVersion": "1.9.25"
+          }
+        }
       ],
       [
         "expo-updates",
@@ -62,9 +62,9 @@
         "origin": false
       },
       "eas": {
-        "projectId": "0494c2b4-d9bd-4db6-a754-d27ea7096ba3"
+        "projectId": "c279ce72-f519-4a49-a95b-ec8922e1c360"
       }
     },
-    "owner": "sujit121"
+    "owner": "sujitpratiti"
   }
 }

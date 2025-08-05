@@ -65,7 +65,7 @@ useEffect(() => {
     const apiUrl = API_BASE_URL+'/dashboard/';
 
     try {
-      // console.log(utoken,"pirnthe u token")
+      console.log(utoken,"pirnthe u token")
       const response = await fetch(apiUrl, {
         method: 'POST',
         headers: {
@@ -152,6 +152,7 @@ const renderProduct = ({ item }) => (
   );
 
   const renderCategory = ({ item }) => (
+    // console.log(item,'item in the render category'),
     <View style={styles.categoryContainer}>
       <Link href={`/products/${item.category_id}`} asChild>
       <TouchableOpacity

@@ -16,6 +16,7 @@ import { Picker } from '@react-native-picker/picker';
 import { Stack, useLocalSearchParams, Link } from 'expo-router';
 import RenderHtml from "react-native-render-html";
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
 
 type Props = {};
 
@@ -155,7 +156,7 @@ const ListingDetails = (props: Props) => {
     }
   };
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (!selectedVariant) {
       Alert.alert("Error", "Please select a size before adding to cart");
       return;
@@ -179,27 +180,42 @@ const ListingDetails = (props: Props) => {
     }
     console.log(payload,"printe payload")
 
-    setLoading(true);
-    fetch(API_BASE_URL+'/addToCart/mobile/', {
-      method: 'POST',
+    const response = await axios.post(API_BASE_URL+'/addToCart/mobile/', payload, {
       headers: {
         Accept: "application/json",
         token: utoken,
-        // 'Content-Type': 'application/x-www-form-urlencoded',
       },
-      body: JSON.stringify(payload),
-    })
-      .then((response) =>{console.log(response); response.json()})
-      .then((responseJson) => {
-        console.log(responseJson, "response from add to cart");
-        if (responseJson.status === 'success') {
-          Alert.alert('Added to Cart', `${product.details.name} has been added to your cart!`, [{ text: 'OK' }]);
-        } else {
-          Alert.alert('Alert', responseJson.status, [{ text: 'OK' }]);
-        }
-      })
-      .catch((error) => console.error(error))
-      .finally(() => setLoading(false));
+    });
+
+    console.log(response.data, "response from add to cart");
+
+    setLoading(false);
+    if(response.data.status === 'success') {
+      Alert.alert('Added to Cart', `${product.details.name} has been added to your cart!`, [{ text: 'OK' }]);
+    } else {
+      Alert.alert('Error', response.data.message || 'Failed to add to cart', [{ text: 'OK' }]);
+    }
+
+    // fetch(API_BASE_URL+'/addToCart/mobile/', {
+    //   method: 'POST',
+    //   headers: {
+    //     Accept: "application/json",
+    //     token: utoken,
+    //     // 'Content-Type': 'application/x-www-form-urlencoded',
+    //   },
+    //   body: JSON.stringify(payload),
+    // })
+    //   .then((response) =>{console.log(response.data); response.json()})
+    //   .then((responseJson) => {
+    //     console.log(responseJson, "response from add to cart");
+    //     if (responseJson.status === 'success') {
+    //       Alert.alert('Added to Cart', `${product.details.name} has been added to your cart!`, [{ text: 'OK' }]);
+    //     } else {
+    //       Alert.alert('Alert', responseJson.status, [{ text: 'OK' }]);
+    //     }
+    //   })
+    //   .catch((error) => console.error(error))
+    //   .finally(() => setLoading(false));
   };
 
   if (loading) {
@@ -220,7 +236,20 @@ const ListingDetails = (props: Props) => {
 
   return (
     <>
-      <Stack.Screen options={{ headerTransparent: true, headerTitle: "" }} />
+      <Stack.Screen  options={{ 
+          headerTransparent: false, 
+          headerTitle: `₹${selectedPrice}`,
+          headerTitleStyle: {
+            color: 'green',
+            fontWeight: 'bold',
+            fontSize: 22
+          },
+          headerTintColor: '#000',
+          headerStyle: {
+            backgroundColor: '#fff',
+          },
+          headerShadowVisible: true
+        }}  />
       <ScrollView style={styles.container}>
         <View style={styles.imageContainer}>
           <Image source={{ uri: product.details.image }} style={styles.productImage} />
@@ -255,7 +284,7 @@ const ListingDetails = (props: Props) => {
           </Picker>
 
           <View style={styles.priceContainer}>
-            <Text style={styles.newPrice}>Rs.{selectedPrice}</Text>
+            <Text style={styles.newPrice}>Rs.{selectedPrice}</Text> 
             {selectedPrice !== String(oldPrice) && (
               <>
                 <Text style={styles.oldPrice}>Rs.{oldPrice}</Text>
@@ -329,7 +358,7 @@ const ListingDetails = (props: Props) => {
                 <TouchableOpacity style={styles.relatedProduct}>
                   <Image source={{ uri: item.image }} style={styles.relatedImage} />
                   <Text style={styles.relatedName}>{item.name}</Text>
-                  <Text style={styles.relatedPrice}>Rs.{item.price}</Text>
+                  <Text style={styles.relatedPrice}>Rs.{item.wb_price}</Text>
                 </TouchableOpacity>
               </Link>
             )}
