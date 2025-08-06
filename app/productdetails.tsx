@@ -71,13 +71,15 @@ export default function productDetails() {
 const payload1 = new URLSearchParams({
   name: requestData.name,
   mobile_no: requestData.mobile_no,
-  pin_code: requestData.pin_code,
+  // pin_code: requestData.pin_code,
   locality: requestData.locality,
   address: requestData.address,
   city: requestData.city,
   state_id: requestData.state_id,
   landmark: requestData.landmark
 });
+
+console.log(payload1.toString());
 
            setLoading(true);
            fetch('https://api.jevikurja.com/Api/saveAddress/mobile/', {
@@ -170,7 +172,7 @@ const payload1 = new URLSearchParams({
         )}
       />
 
-            <Controller
+            {/* <Controller
         control={control}
         name="pin_code"
         rules={{ required: 'Pin code is required' }}
@@ -185,7 +187,7 @@ const payload1 = new URLSearchParams({
             {error && <Text style={styles.errorText}>{error.message}</Text>}
           </>
         )}
-      />
+      /> */}
             <Controller
         control={control}
         name="locality"

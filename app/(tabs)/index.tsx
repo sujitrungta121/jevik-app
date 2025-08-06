@@ -44,6 +44,8 @@ useEffect(() => {
   const pagerRef = useRef(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [utoken, setUtoken] = useState();
+  const [newsInfo,setNewInfo] = useState([]);
+  const [newsDate,setNewsDate] = useState();
 
 
   const retrieveData = async () => {
@@ -82,6 +84,10 @@ useEffect(() => {
       // console.log(response,"response in the index")
       const result = await response.json();
       setData(result);
+      const newsArray = result.news.text.split(',');
+      setNewInfo(newsArray);
+      setNewsDate(result.news.formatted_date);
+      console.log(newsArray,"printhe news")
     } catch (error) {
       console.error('Error fetching data in the index:', error);
     } finally {
@@ -190,11 +196,6 @@ const renderProduct = ({ item }) => (
   );
 
 
-
-
-
-
-
   return (
     <ScrollView>
     
@@ -202,6 +203,35 @@ const renderProduct = ({ item }) => (
       headerShown: true,
       header : ()=> <Header />
     }}/>
+    
+    {/* Scrollable Price Categories Header */}
+   
+      {newsInfo.length>0 && <View style={styles.priceHeaderContainer}>
+      <Text style={styles.priceHeaderTitle}>Date: {newsDate}</Text>
+        <FlatList
+          data={newsInfo}
+          keyExtractor={(item,index) => index.toString()}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          renderItem={({ item }) => (
+            <TouchableOpacity 
+              
+              style={[
+                styles.priceItem,
+                { backgroundColor:  '#ffedea' } // Highlight first item
+              ]}
+            >
+              <Text style={[
+                styles.priceItemText,
+                { color: '#ff6347' } // Accent color for first item
+              ]}>
+                {item}
+              </Text>
+            </TouchableOpacity>
+          )}
+        />
+    </View>}
+
     <View style={styles.container}>
       {/* Banners */}
       {data?.banners && (
@@ -251,13 +281,71 @@ export default HomeScreen
 
 const styles = StyleSheet.create({
   container: {
+    position: 'relative',
     marginHorizontal : 20,
-
   },
-  productCard : {
-    width : windowWidth/2 -10,
+  priceHeaderContainer: {
+    position: 'sticky',
+    top: 0,
+    paddingVertical: 4,
+    backgroundColor: '#ff6347', // Matching your existing accent color
+    borderBottomWidth: 1,
+    borderBottomColor: '#ff5233',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 5,
+    paddingHorizontal: 10,
   },
-
+  priceHeaderTitle: {
+    fontSize: 14,
+    fontWeight: 'medium',
+    color: 'white',
+    textAlign: 'center',
+    marginBottom: 8,
+    marginLeft: 8,
+    textShadowColor: 'rgba(0, 0, 0, 0.2)',
+    textShadowOffset: { width: 1, height: 1 },
+    textShadowRadius: 2,
+  },
+  priceItem: {
+    marginHorizontal: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    marginLeft: 8,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 2,
+    borderWidth: 0, // Remove border for a cleaner look
+  },
+  priceItemText: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: '#333',
+  },
+  loader: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 20,
+  },
+  error: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  brandCard: {
+    alignItems: 'center',
+  },
+  categoryItem: {
+    marginBottom: 5,
+  },
   productImage: {
     width: "100%",
     height: 100,
@@ -268,6 +356,7 @@ const styles = StyleSheet.create({
   bannerImage: {
     width: "100%",
     height: 200,
+    resizeMode: "cover",
     borderRadius: 10,
     marginVertical: 10,
   },
@@ -275,12 +364,6 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 200,
     marginVertical: 10,
-  },
-  bannerImage: {
-    width: "100%",
-    height: 200,
-    resizeMode: "cover",
-    borderRadius: 10,
   },
   brandImage: {
     width: 80,
