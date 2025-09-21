@@ -1,0 +1,70 @@
+{
+  "expo": {
+    "name": "jevik Urja",
+    "slug": "jevik",
+    "version": "1.0.4",
+    "orientation": "portrait",
+    "icon": "./assets/images/logo-icon-new.png",
+    "scheme": "myapp",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/logo-icon-new.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.debasishdev.jevik"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 35,
+            "targetSdkVersion": 34,
+            "buildToolsVersion": "35.0.0",
+            "kotlinVersion": "1.9.25"
+          }
+        }
+      ],
+      [
+        "expo-updates",
+        {
+          "checkAutomatically": "ON_ERROR_RECOVERY",
+          "fallbackToCacheTimeout": 0
+        }
+      ],
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "c279ce72-f519-4a49-a95b-ec8922e1c360"
+      }
+    },
+    "owner": "sujitpratiti"
+  }
+}
